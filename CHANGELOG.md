@@ -1,3 +1,11 @@
+# Edición 2.0 · 27 de diciembre de 2026
+
+- Nuevo visor comparativo España–Portugal, niveles municipal, provincia/NUTS III, CCAA/NUTS II, país y comarcas españolas.
+- Migración total portuguesa 2021–2025, exterior regional/nacional, residual interior regional debidamente identificado.
+- Cartografía CAOP2025, NUTS 2024; comprobación de 308 códigos municipales.
+- Discrepancia de Açores 2024 documentada, sin imputaciones.
+- Visor detallado español conservado en espana.html, con navegación de vuelta al atlas ibérico.
+
 # Historial de versiones
 
 ## 1.0 — diciembre de 2026

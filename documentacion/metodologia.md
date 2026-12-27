@@ -41,3 +41,14 @@ Comarcas: obra derivada de la cartografía de [comarcas agrarias del Ministerio 
 - INE: [aviso legal y condiciones de reutilización](https://www.ine.es/aviso_legal/). Mantener la referencia a la fuente, fecha de consulta y naturaleza de los datos. No presentar el atlas como producto oficial ni atribuir al INE las agrupaciones propias del visor.
 - IGN/CNIG: reconocer el origen de la cartografía y su modificación por simplificación y agregación. [Centro de Descargas](https://centrodedescargas.cnig.es/). MAPA: reconocer la procedencia agraria y los cambios de adscripción. Ambas fuentes se identifican en el propio visor.
 - La edición web conserva el motor y los valores del atlas anterior; no constituye una nueva auditoría de la construcción estadística original. Los controles de esta migración de formato constan en `verificacion.md`.
+
+## Ampliación ibérica 2.0 — Portugal
+
+- Saldo total anual: INE Portugal, indicador 0013179, revisión 22/06/2026; archivo aportado por el usuario el 27/12/2026. El original indica expresamente que incluye ajuste estadístico. Se mantiene la cifra oficial NUTS II y nacional, y se calcula NUTS III por suma municipal.
+- Exterior: INE Portugal, Estatísticas Demográficas 2025, anexos 3.1 y 3.2, migración permanente; 2021–2025 (2025 provisional). Saldo = inmigración − emigración. Solo disponible en NUTS II y nacional. Edad y nacionalidad se publican en tablas separadas por sexo; no se cruzan.
+- Interior regional: saldo total − exterior, **residual que contiene ajuste estadístico**, no saldo interior observado. A escala nacional el saldo interior es 0 por definición, y la diferencia entre total y exterior se presenta como ajuste. Sin información municipal o NUTS III de interior/exterior.
+- Portugal: 308 municipios; correspondencia NUTS 2024 comprobada contra la tabla de la CAOP2025; geometría original DGT simplificada 50 m, reproyectada a EPSG:3035. Los datos estadísticos se refieren a CAOP2020; los códigos coinciden y la edición usa CAOP2025 como geometría fija.
+- No se importó población portuguesa ni se modelaron sus tasas; el visor ibérico permite porcentajes solo para España.
+- 2024: el agregado de municipios de Açores es 1.103, la cifra oficial de NUTS II es 1.625. Diferencia 522 que se refleja también en el agregado nacional. Se conserva la suma para NUTS III y la publicada NUTS II/nacional. No se redistribuye ni modifica la información original.
+- Los flujos cruzados entre España y Portugal son exteriores a cada país; no se reinterpretan como interiores ibéricos.
+- El visor original de España sigue disponible desde espana.html, preservando todos sus filtros y fuentes.
