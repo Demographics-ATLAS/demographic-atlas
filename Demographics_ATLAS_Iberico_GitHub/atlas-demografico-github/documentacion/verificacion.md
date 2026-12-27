@@ -1,0 +1,24 @@
+# Verificación de la edición web
+
+Controles realizados al separar el HTML INE_COMPLETO:
+
+- Comparación estructural de los doce bloques JSON del HTML original con los reconstruidos a partir de los 18 JSON nuevos: igualdad completa, incluyendo valores ausentes, códigos, límites y adscripciones.
+- Comprobación de sintaxis JavaScript con Node.js.
+- Prueba del cargador y del motor en Chromium con respuestas JSON locales simuladas, debido a bloqueo de la navegación HTTP en el entorno de ejecución.
+- Inicialización de 52 provincias; visualización de los nueve modos, 19 CCAA, 340 comarcas, 8.132 municipios en el modo de población; filtro Burgos con 10 comarcas y 371 municipios.
+- Filtros de año, sexo, nacionalidad, edad y unidad; selección territorial y exportación CSV.
+- Comparación de filas, valores y población de referencia del atlas web y HTML original en Burgos, año 2025, modo absoluto: resultados iguales en las nueve capas.
+- No se detectaron errores de JavaScript en las pruebas funcionales.
+- Todos los archivos están por debajo de 25 MiB. El mayor es `cartografia/municipios.json` (13.113.219 bytes).
+- `integridad.json` contiene el tamaño y hash SHA-256 de los 18 archivos JSON.
+
+Pendiente: comprobar la publicación real en GitHub Pages y la velocidad de carga en redes y dispositivos de terceros. La prueba simulada no equivale a una navegación real en GitHub. No se ha realizado una auditoría independiente de los CSV originales, sino una comprobación de conservación de los datos y resultados del atlas anterior.
+
+## Controles de la edición ibérica 2.0
+
+- 1.540 observaciones municipales portuguesas, 308 códigos × 5 años, todas numéricas.
+- Correspondencia exacta de códigos de municipio y NUTS III/II entre CSV del INE, tabla CAOP y geometrías. 308 polígonos municipales (agrupaciones multipolígono), 26 NUTS III y nueve NUTS II. Azores occidental y central/oriental unidas en sendas NUTS II/III.
+- Sumas municipales contrastadas con todos los totales NUTS III, NUTS II y nacional. Única discrepancia: Açores, 2024 (522); se conserva y registra explícitamente.
+- Flujos exteriores: 11 territorios (Portugal, Continente y nueve NUTS II), 5 años, edad/sexo o nacionalidad/sexo. Las sumas de NUTS II coinciden con Portugal para todas las categorías; se conserva el desglose sin cruces.
+- Comprobación programática del motor JavaScript con DOM simulado: 78 unidades provincia/NUTS III, 8.440 unidades municipales, 26 NUTS III, nueve NUTS II, 340 comarcas españolas, selección de año/sexo/edad/nacionalidad, Portugal sin datos exteriores municipales, totales y residual, porcentajes españoles, contraste de Azores y ajuste nacional. Sin errores en estas pruebas.
+- Se rasterizó e inspeccionó el SVG del mapa conjunto, incluidas Canarias, Madeira y Azores. No pudo realizarse la prueba interactiva de extremo a extremo en navegador: ejecutable local no disponible y navegador remoto no accede al servidor local. Se recomienda probar tras subir a GitHub Pages.
