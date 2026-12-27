@@ -1,4 +1,36 @@
 {
+  ".nojekyll": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "CHANGELOG.md": {
+    "bytes": 2237,
+    "sha256": "dc09c8af6f736bc3c593eede588983c1ec8cd167e4ccea7e5613f4e333aee778"
+  },
+  "README.md": {
+    "bytes": 4969,
+    "sha256": "d2d4d16165b9bec6e258951d28d84f02a243f2984a6166e3019144a8315a8c45"
+  },
+  "assets/atlas.js": {
+    "bytes": 32506,
+    "sha256": "51db2719a2e7a94b345c7b1b7ddd1965599661e8fbec54adf6321709062e494f"
+  },
+  "assets/boot.js": {
+    "bytes": 2741,
+    "sha256": "f17a8b8183a558a2332c772ddad1cf86c8357a6e341e1a27d4b1ebb65f830f63"
+  },
+  "assets/iberia.css": {
+    "bytes": 1153,
+    "sha256": "4f4c4e59f2f02d18203b4aa14641ca3a875b08593d7503a80338415b0827db8a"
+  },
+  "assets/iberia.js": {
+    "bytes": 22909,
+    "sha256": "567a500613f2b41c8ba6add7b76f8a2f73711760cd3d050e0f31b1e96f353f0b"
+  },
+  "assets/styles.css": {
+    "bytes": 5435,
+    "sha256": "34aba5b26e330290cb769b7ab632657255616d41e12ea24f4937bd20665c5c2e"
+  },
   "cartografia/ccaa.json": {
     "bytes": 1020489,
     "sha256": "06f3b3ebc462390f6ad2f137ea6d6e25185f137acd6fdf27031397fe2d4813af"
@@ -63,9 +95,13 @@
     "bytes": 10054820,
     "sha256": "17113e48632a691eda6aecddeb6bdbd8ab36de92ca1ee1120863f1f6b1b7cbcd"
   },
+  "datos/poblacion-portugal.json": {
+    "bytes": 14082,
+    "sha256": "5da73972819b0e260b09bea174a2b473fed4aa5564891c0f11a046c04c3d7abd"
+  },
   "datos/portugal-migraciones.json": {
-    "bytes": 101826,
-    "sha256": "8a2ef9932c8410243c03b9161602fd18ebe9bea796a07a5035767e86dd2ec8c8"
+    "bytes": 34106,
+    "sha256": "2e2ba77f8979c3b64b0e010e0e4d36bf7a009fe8682b7636057d1b3f31d46d5e"
   },
   "datos/provincias-edad-nacimiento-69765.json": {
     "bytes": 497087,
@@ -78,5 +114,133 @@
   "datos/saldos-69767.json": {
     "bytes": 1220550,
     "sha256": "4209c054a5b28080e1ef881a731c9922891648d219809b0e5601a23b7ceea2b6"
+  },
+  "documentacion/adscripcion_comarcal_Espana.csv": {
+    "bytes": 781583,
+    "sha256": "6f17643491bce19b30cfdcc9b72c19edfe06581ccba7f6fc279aa593e691c782"
+  },
+  "documentacion/metodologia.md": {
+    "bytes": 9922,
+    "sha256": "77ffabd1fcff6c9dbed1e86030d5cd43158a1e88a817787af72d2ba5aa0bd151"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.12.csv": {
+    "bytes": 5839,
+    "sha256": "82ba791079573d8b6eafa4dcebc8ccbeefebdc6805c453c7651600c8e9cd3862"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.13.csv": {
+    "bytes": 5859,
+    "sha256": "3e935eb075388d99655e8eae82a43a00bc6261b8b491cb8b01607457a2b82693"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.14.csv": {
+    "bytes": 5910,
+    "sha256": "872387fcd747a5982a10e36a2a92ffd4651494ddfe0d9beb03a88a6cc8294de5"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.15.csv": {
+    "bytes": 5956,
+    "sha256": "d00d8fd427eacfc92622d110c511a771918d68c046d458577fafe92dc4129449"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.16.csv": {
+    "bytes": 5718,
+    "sha256": "29dee9cadce1ad33cccf53a637f6ae7c6190fc0138f05c8c68ae950082c17fc9"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.17.csv": {
+    "bytes": 3566,
+    "sha256": "b856a1a7bc976ae5a1d89ca8861396b9a986f82814cb9bc184864b2c3112f08a"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.18.csv": {
+    "bytes": 3539,
+    "sha256": "51b928cff2221e433f97d49b48bf15c2a348271e0f1fb50d676222889f41713c"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.19.csv": {
+    "bytes": 3547,
+    "sha256": "b6c747034dccf142f822c4346f5bb8a8796f965f21adc0254c6ec9f6828e7bf7"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.20.csv": {
+    "bytes": 3590,
+    "sha256": "03009e3acf4e6605712550f414e5704cc97cd6a266474872c11ce919915b8bd9"
+  },
+  "documentacion/portugal/anexos_INE/QA3.1.21.csv": {
+    "bytes": 3529,
+    "sha256": "e39c25e1d5ae2ef7ba576b6ae6c989fb2649de0bfd5748399b4d3f7f4362745d"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.12.csv": {
+    "bytes": 5759,
+    "sha256": "12191564dce77aa86553141677041be2f920fcb6eb73c058b864522943a16585"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.13.csv": {
+    "bytes": 5742,
+    "sha256": "f1b010b25428cdc05cca94b54e0daf52428859a99d05ba72fd5c4ed63f321867"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.14.csv": {
+    "bytes": 5719,
+    "sha256": "1ab639b36be276d6eb104856999b617b5725b75020baca0ae7631f037f286192"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.15.csv": {
+    "bytes": 5661,
+    "sha256": "256c930cb3d9b96e167ca81b8974f2c5a1217649ee36fe62cdfa8ed04a89bfe6"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.16.csv": {
+    "bytes": 5648,
+    "sha256": "e0bfb5ffcfd06d607423d35705f2949c33e90d28588b99719c63a838778ff24b"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.17.csv": {
+    "bytes": 3531,
+    "sha256": "0a17d21d86310894fdc9b99572c4894aa1252e11349083f005bf49bdd8636cce"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.18.csv": {
+    "bytes": 3519,
+    "sha256": "ee59248f820c36d5a3dbd732f1991fb3855911cdf66905a08bb5cea29d871b92"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.19.csv": {
+    "bytes": 3510,
+    "sha256": "15262761bfef0361c26b39dca6a7216049d625cef44eced4420c888609757df3"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.20.csv": {
+    "bytes": 3487,
+    "sha256": "74f941185bcb7b73a52e73c369d454afbfdcbbf563625081e559d79c3dd4d3e2"
+  },
+  "documentacion/portugal/anexos_INE/QA3.2.21.csv": {
+    "bytes": 3488,
+    "sha256": "c5533431eafbc6daac532e4cb046956e279736cf55910db26c3102a2aef8e19b"
+  },
+  "documentacion/portugal/control-agregaciones.json": {
+    "bytes": 345,
+    "sha256": "348d6b4b25ab9e31b3ea8bff87fe36a3b35280812b03aa0f0a1983cf1324b308"
+  },
+  "documentacion/portugal/fuente-exterior.txt": {
+    "bytes": 1942,
+    "sha256": "fbc0e5eba6c5bd3246e892130b73e241d1a851b5d2de2a75b725834ecb942c30"
+  },
+  "documentacion/portugal/migraciones-exteriores.csv": {
+    "bytes": 394793,
+    "sha256": "720aa75b6f73b34db0af4f4f0be8f826e6d29f2f6531f14c028045b3e3aa1b7a"
+  },
+  "documentacion/portugal/municipios-nuts2024.csv": {
+    "bytes": 33957,
+    "sha256": "aa3805d5a87c6def3d1d2f2a564ee3a44f82300411d6793086badc1f0f5d38f6"
+  },
+  "documentacion/portugal/poblacion-residente-0012918.csv": {
+    "bytes": 70998,
+    "sha256": "93f28b83fa90258a8cba546375523a834d0fca1246caa98faa3ea2c845659533"
+  },
+  "documentacion/portugal/poblacion-residente-2020-0008272.csv": {
+    "bytes": 16068,
+    "sha256": "e0933544e6034eca9feecfebb26c1e1d82d59537519e6fdbaae5976caa7675f8"
+  },
+  "documentacion/portugal/saldo-total-0013179.csv": {
+    "bytes": 16891,
+    "sha256": "2923a1503bf78c0c75a035c2376b941059c3721022771f5c1705f5d8c0590a14"
+  },
+  "documentacion/verificacion.md": {
+    "bytes": 4848,
+    "sha256": "afab1f7716e24323272613bbefa0e4b04e09538d21465e08d2c9a1e8e6e0152e"
+  },
+  "espana.html": {
+    "bytes": 12222,
+    "sha256": "b9be3313d7ee7b3f35ee2e2d3d7edcb69a31fe6fef6d2e6efc31b7aef44d64cb"
+  },
+  "index.html": {
+    "bytes": 8764,
+    "sha256": "995bfad88ac17d6bc673b7fd1489b757e1843ea5f6b115ef67d77f1903d0564f"
   }
 }

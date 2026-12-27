@@ -5,14 +5,14 @@ const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerC
 const fmt=n=>n==null?'—':(n>0?'+':'')+n.toLocaleString('es-ES');
 const num=n=>n==null?'—':n.toLocaleString('es-ES');
 const YEARS=[2021,2022,2023,2024,2025], countryNames={ES:'España',PT:'Portugal'};
-let es,pt,spGeo,ptGeo,pop,meta,units,rows=[],ranked=[],selected=null,limit=80,zoom={k:1,x:0,y:0},view,drag=null,moved=false,lastScope='',shapesById=new Map(),thresholds=[];
-const codeCountry=()=> $('country').value, level=()=> $('level').value, kind=()=>Number($('kind').value), sex=()=>Number($('sex').value), ysel=()=> $('year').value, metric=()=> $('metric').value, dim=()=> $('dimension').value;
+let es,pt,spGeo,ptGeo,pop,ptPop,meta,units,rows=[],ranked=[],selected=null,limit=80,zoom={k:1,x:0,y:0},view,drag=null,moved=false,lastScope='',shapesById=new Map(),thresholds=[];
+const codeCountry=()=> $('country').value, level=()=> $('level').value, kind=()=>Number($('kind').value), sex=()=>Number($('sex').value), ysel=()=> $('year').value, metric=()=> $('metric').value;
 const selectedYears=()=>ysel()==='all'?YEARS:[+ysel()];
 const total=(a,strict=false)=>a.length&&(!strict||a.every(x=>x!=null))&&a.some(x=>x!=null)?a.reduce((s,v)=>s+(v??0),0):null;
 const regionOf=r=>r.region;
 const option=(s,v,n)=>s.add(new Option(n,v));
 const selectedText=id=>$(id).selectedOptions[0]?.textContent??'';
-function source(r,t){if(r.country==='ES')return r.level==='c'||r.level==='r'?'INE España · agregado de cifras oficiales':'INE España · 69767';if(t===0)return r.level==='p'?'INE Portugal · suma municipal (0013179)':'INE Portugal · 0013179';if(t===1)return r.level==='n'?'Cero por definición (ámbito nacional)':r.level==='r'?'Residual: total − exterior, incluye ajuste':'No disponible';return r.level==='n'||r.level==='r'?'INE Portugal · anexos Estadísticas Demográficas 2025, entradas − salidas':'No disponible';}
+function source(r,t){if(r.country==='ES')return r.level==='c'||r.level==='r'?'INE España · agregado de cifras oficiales':'INE España · 69767';if(t!==0||sex()!==0)return 'No disponible en este indicador';return r.level==='p'?'INE Portugal · suma municipal (0013179)':'INE Portugal · 0013179 (incluye ajuste estadístico)';}
 function build(){
  const R=es.records, p2r={},pnames={},rnames={};
  for(const [k,n,ps] of es.cc){rnames[k]=n;for(const p of ps.split(' '))p2r[p]=k;}
@@ -50,33 +50,27 @@ function fillFilters(resetRegion=false){
 }
 function configure(){
  if(level()==='c'&&codeCountry()!=='ES'){$('country').value='ES';fillFilters(true);}
- $('level').querySelector('[value=c]').disabled=codeCountry()==='PT';
- $('metric').querySelector('[value=pct]').disabled=codeCountry()!=='ES';
- if(codeCountry()!=='ES')$('metric').value='abs';
- const ptExterior=codeCountry()==='PT'&&['r','n'].includes(level())&&kind()===2;
- $('ptFilters').hidden=!ptExterior;
- if(!ptExterior)$('dimension').value='total';
- const prev=$('category').value;$('category').replaceChildren();
- const cats=dim()==='edad'?Array.from({length:18},(_,i)=>i===17?['85 e +','85 y más']:[i*5+'-'+(i*5+4),i*5+'–'+(i*5+4)+' años']):dim()==='nacionalidad'?[['Portuguesa','Portuguesa'],['Estrangeira(1)','Extranjera (total)'],['União Europeia (sem Portugal)','UE (sin Portugal)'],['Extra-União Europeia','Fuera de la UE']]:[['Total','Total']];
- for(let [k,n] of cats)option($('category'),k,n);
- if(cats.some(x=>x[0]===prev))$('category').value=prev;
- $('categoryBox').hidden=dim()==='total';
- const sexAvailable=codeCountry()!=='PT'||ptExterior;
- $('sex').disabled=!sexAvailable;if(!sexAvailable)$('sex').value='0';
- $('headInt').textContent=codeCountry()==='ES'?'Interior':'Interior*';
- $('provenance').textContent=codeCountry()==='ES'?'INE España · saldos oficiales y agregaciones':codeCountry()==='PT'?'INE Portugal · 0013179 y Estadísticas Demográficas 2025':'INE España e INE Portugal · cobertura según territorio';
- $('provenance').className='provenance'+(codeCountry()!=='ES'&&kind()===1?' estimated':'');
+ const onlyPT=codeCountry()==='PT';
+ $('level').querySelector('[value=c]').disabled=onlyPT;
+ for(const t of ['1','2'])$('kind').querySelector('[value='+t+']').disabled=onlyPT;
+ if(onlyPT){$('kind').value='0';$('sex').value='0';}
+ $('sex').disabled=onlyPT;
+ $('headInt').hidden=onlyPT;$('headExt').hidden=onlyPT;
+ const suffix=metric()==='pct'?' (%)':'';
+ $('headInt').textContent='Interior'+suffix;$('headExt').textContent='Exterior'+suffix;$('headTot').textContent='Total'+suffix;
+ $('headPop').textContent=ysel()==='all'?'Población media de referencia':'Población inicial';
+ $('provenance').textContent=codeCountry()==='ES'?'INE España · saldos oficiales y agregaciones':onlyPT?'INE Portugal · 0013179 · saldo total con ajuste estadístico':'INE España e INE Portugal · cobertura según territorio';
+ $('provenance').className='provenance';
  const notes=[];
  if(codeCountry()!=='ES'){
-  notes.push('Portugal: interior* en NUTS II = residual con ajuste estadístico; no es un dato interior oficial.');
-  if(['m','p'].includes(level())&&kind()!==0)notes.push('Portugal no tiene saldo '+(kind()===1?'interior':'exterior')+' a esta escala; los territorios se muestran sin dato.');
-  if(sex()!==0&&kind()!==2)notes.push('Portugal: saldo total e interior solo para ambos sexos.');
-  if(sex()!==0&&kind()===2&&['m','p'].includes(level()))notes.push('No existe desglose exterior municipal/NUTS III de Portugal.');
-  if(dim()!=='total')notes.push('Desglose exterior independiente; no permite calcular el saldo interior ni el total migratorio para este grupo.');
+  if(kind()!==0||sex()!==0)notes.push('Portugal: solo saldo total para ambos sexos. Sin dato en el indicador seleccionado.');
+  else notes.push('Portugal: saldo total oficial que incluye un ajuste estadístico no desagregado.');
+  if(selectedYears().includes(2021))notes.push('Portugal: cambio de metodología entre las poblaciones de 2020 y 2021.');
   if(selectedYears().includes(2024))notes.push('Açores 2024: discrepancia de 522 entre suma municipal y saldo regional oficial.');
   if(selectedYears().includes(2025))notes.push('Portugal 2025: datos provisionales.');
+  if(selectedYears().some(y=>ptPop.PT?.[y-2021]==null))notes.push('No se dispone de población inicial portuguesa para parte del periodo; los porcentajes correspondientes quedan sin dato.');
  }
- if(codeCountry()!=='ES'&&metric()==='abs')notes.push('Porcentajes disponibles solo para España.');
+ notes.push('Población al comienzo del año; acumulado: suma de saldos / media de poblaciones de referencia.');
  if(level()==='c')notes.push('Para filtrar comarcas por provincia, abre España · análisis detallado.');
  $('modeNote').textContent=notes.join(' ');
 }
@@ -84,35 +78,39 @@ function visibleUnits(){
  return allowedCountries().flatMap(c=>units[c][level()]).filter(r=>(!$('region').value||r.region===$('region').value)&&(!$('subregion').value||r.sub===$('subregion').value));
 }
 function esAnnual(r,t,y){return total(r.codes.map(k=>es.records[k]?.[1]?.[sex()*15+t*5+y-2021]??null));}
-function ptExt(r,y){
- const key=dim()+'|'+(dim()==='total'?'Total':$('category').value)+'|'+['HM','H','M'][sex()];
- return pt.exterior[r.code]?.[key]?.[y-2021]??null;
-}
 function annual(r,t,y){
  if(r.country==='ES')return esAnnual(r,t,y);
- if(t===2)return (r.level==='r'||r.level==='n')?ptExt(r,y)?.[2]??null:null;
- if(sex()!==0||dim()!=='total')return null;
- if(t===0)return r.d.total?.[y-2021]??null;
- if(r.level==='n')return 0;
- return r.level==='r'?r.d.residual?.[y-2021]??null:null;
+ return t===0&&sex()===0?r.d.total?.[y-2021]??null:null;
 }
 function population(r,years){
- if(r.country!=='ES'||!years.length)return null;
- const pp=years.map(y=>{let b=r.mem.filter(k=>!(k==='48916'&&y<2024)).map(k=>pop[k]?.[y-2021]??null);return total(b,true)});
+ if(!years.length)return null;
+ const pp=years.map(y=>{
+  if(r.country==='PT')return ptPop[r.code]?.[y-2021]??null;
+  const b=r.mem.filter(k=>!(k==='48916'&&y<2024)).map(k=>pop[k]?.[y-2021]??null);
+  return total(b,true);
+ });
  return pp.every(v=>v!=null)?total(pp)/pp.length:null;
+}
+function referencePopulation(r,t,years=selectedYears()){
+ const valid=years.filter(y=>annual(r,t,y)!=null);
+ return population(r,valid.length?valid:years);
+}
+function rate(r,t,years=selectedYears()){
+ const n=raw(r,t,years),p=referencePopulation(r,t,years);
+ return n==null||!p?null:100*n/p;
 }
 function raw(r,t,years=selectedYears()){
  return total(years.map(y=>annual(r,t,y)),r.country==='PT');
 }
 function value(r,t,years=selectedYears()){
- let n=raw(r,t,years);
- if(metric()==='abs')return n;
- let p=population(r,years.filter(y=>annual(r,t,y)!=null));return n==null||!p?null:100*n/p;
+ return metric()==='abs'?raw(r,t,years):rate(r,t,years);
 }
 function shown(n){return n==null?'—':metric()==='pct'?(n>0?'+':'')+n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' %':fmt(n);}
+function popShown(n){return n==null?'—':n.toLocaleString('es-ES',{maximumFractionDigits:1});}
+function pctShown(n){return n==null?'—':(n>0?'+':'')+n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';}
 function classification(r){return countryNames[r.country]+(r.level==='m'&&r.sub?' · '+(units[r.country].p.find(x=>x.sub===r.sub)?.n??''):'');}
 function updateRows(){
- rows=visibleUnits().map(r=>({...r,values:[0,1,2].map(t=>value(r,t)),raw:[0,1,2].map(t=>raw(r,t)),dataSource:source(r,kind())}));
+ rows=visibleUnits().map(r=>({...r,values:[0,1,2].map(t=>value(r,t)),raw:[0,1,2].map(t=>raw(r,t)),population:referencePopulation(r,kind()),dataSource:source(r,kind())}));
 }
 const positive=['#c9e6d9','#85c8b3','#3c9b83','#126c70'],negative=['#f1d8ce','#e6a99a','#cd7262','#9c382c'];
 function color(v){if(v==null)return '#c0c8ce';if(v===0)return '#f9f8f2';let a=Math.abs(v),i=thresholds.findIndex(t=>a<=t);if(i<0)i=3;return (v>0?positive:negative)[i];}
@@ -129,30 +127,28 @@ function renderTable(){
  let q=norm($('search').value),s=$('sort').value,t=kind();
  ranked=rows.filter(r=>norm(r.n+' '+r.code+' '+countryNames[r.country]).includes(q)).sort((a,b)=>s==='name'?a.n.localeCompare(b.n,'es'):a.values[t]==null?(b.values[t]==null?a.n.localeCompare(b.n):1):b.values[t]==null?-1:s==='asc'?a.values[t]-b.values[t]:b.values[t]-a.values[t]);
  $('count').textContent=ranked.length.toLocaleString('es-ES')+' territorios · '+Math.min(limit,ranked.length).toLocaleString('es-ES')+' visibles';
- $('rows').innerHTML=ranked.slice(0,limit).map(r=>'<tr data-id="'+esc(r.id)+'" class="'+(r.id===selected?'sel':'')+'"><td><b>'+esc(r.n)+'</b><span class="source-tag">'+esc(classification(r))+'</span></td>'+[1,2,0].map(t=>'<td class="'+(r.values[t]==null?'no-data':r.values[t]<0?'negative':'positive')+'">'+shown(r.values[t])+(r.country==='PT'&&t===1&&r.level==='r'&&r.values[t]!=null?' *':'')+'</td>').join('')+'</tr>').join('');
+ const columns=codeCountry()==='PT'?[0]:[1,2,0];
+ $('rows').innerHTML=ranked.slice(0,limit).map(r=>'<tr data-id="'+esc(r.id)+'" class="'+(r.id===selected?'sel':'')+'"><td><b>'+esc(r.n)+'</b><span class="source-tag">'+esc(classification(r))+'</span></td>'+columns.map(t=>'<td class="'+(r.values[t]==null?'no-data':r.values[t]<0?'negative':'positive')+'">'+shown(r.values[t])+'</td>').join('')+'<td>'+popShown(r.population)+'</td></tr>').join('');
  for(const tr of $('rows').querySelectorAll('tr'))tr.onclick=()=>select(tr.dataset.id);
  $('more').hidden=ranked.length<=limit;
 }
 function detail(r){
  if(!r){$('detailTitle').textContent='Detalle territorial';$('detail').textContent='Selecciona un territorio en el mapa o en la tabla para ver sus saldos anuales.';return;}
  $('detailTitle').textContent=r.n;let series=YEARS.map(y=>[y,value(r,kind(),[y])]),max=Math.max(.00001,...series.map(q=>Math.abs(q[1]??0)));
- let cells=[['Interior',1],['Exterior',2],['Total',0]].map(([l,t])=>'<div><small>'+l+(r.country==='PT'&&r.level==='r'&&t===1?'*':'')+'</small><strong class="'+(r.values[t]<0?'negative':'positive')+'">'+shown(r.values[t])+'</strong></div>').join('');
+ const categories=r.country==='PT'?[['Total',0]]:[['Interior',1],['Exterior',2],['Total',0]];
+ let cells=categories.map(([l,t])=>'<div><small>'+l+'</small><strong class="'+(r.values[t]<0?'negative':'positive')+'">'+shown(r.values[t])+'</strong></div>').join('');
  let extras='';
  if(r.country==='PT'){
-  if(['r','n'].includes(r.level)){
-   let inout=selectedYears().map(y=>ptExt(r,y));let i=total(inout.map(x=>x?.[0]??null),true),e=total(inout.map(x=>x?.[1]??null),true);
-   extras+='<p><b>Migración exterior:</b> '+num(i)+' entradas · '+num(e)+' salidas</p>';
-  }
-  if(r.level==='r'&&r.values[1]!=null)extras+='<p class="caution">* Interior residual = total − exterior. Incluye ajuste estadístico; no equivale de forma exacta al saldo de migración interior.</p>';
-  if(r.level==='n'&&sex()===0&&dim()==='total')extras+='<p class="caution">Saldo interior nacional: 0. Ajuste estadístico residual: '+fmt(total(selectedYears().map(y=>r.d.residual[y-2021]),true))+'.</p>';
+  extras+='<p class="muted">Saldo total oficial: incluye ajuste estadístico. No se infieren saldos interiores o exteriores.</p>';
+  if(selectedYears().includes(2021))extras+='<p class="caution">2021: cambio de metodología del INE Portugal; interpretar la tasa teniendo en cuenta la ruptura de serie.</p>';
   if(['20','200','PT'].includes(r.code)&&selectedYears().includes(2024))extras+='<p class="caution">En 2024, la suma municipal de Açores fue 1.103; el total regional oficial fue 1.625. Diferencia: 522.</p>';
-  if(dim()!=='total')extras+='<p class="muted">Categoría: '+esc(selectedText('category'))+'.</p>';
-  if(r.values[kind()]==null)extras+='<p class="muted">Sin dato para el indicador, sexo o escala territorial seleccionados.</p>';
+  if(r.values[kind()]==null)extras+='<p class="muted">Sin dato para el indicador, sexo o referencia poblacional seleccionados.</p>';
  }else{
   if(r.mem.includes('48916')&&selectedYears().some(y=>y<2024))extras+='<p class="muted">Usansolo solo dispone de datos desde 2024; no se imputan los años anteriores.</p>';
   extras+='<p class="mini-link"><a href="espana.html">Abrir el análisis detallado de España</a></p>';
  }
- $('detail').innerHTML='<div class="muted">'+esc(classification(r))+' · '+esc(selectedText('year'))+'</div><p><strong>'+esc(source(r,kind()))+'</strong></p><div class="kpis">'+cells+'</div><h3>Evolución anual del saldo seleccionado</h3><div class="timeline">'+series.map(([y,v])=>'<div class="yearcol"><b>'+shown(v)+'</b><div class="yearbar"><span class="axis"></span>'+(v!=null?'<i style="height:'+(Math.abs(v)/max*48)+'%;bottom:'+(v>=0?50:50-Math.abs(v)/max*48)+'%;background:'+(v<0?'#c16b5d':'#258d78')+'"></i>':'')+'</div>'+y+'</div>').join('')+'</div>'+extras;
+ const table='<div class="tableWrap"><table><thead><tr><th>Año</th><th>Población inicial</th><th>Saldo</th><th>Saldo (%)</th></tr></thead><tbody>'+YEARS.map(y=>'<tr><td>'+y+'</td><td>'+popShown(population(r,[y]))+'</td><td>'+fmt(annual(r,kind(),y))+'</td><td>'+pctShown(rate(r,kind(),[y]))+'</td></tr>').join('')+'</tbody></table></div>';
+ $('detail').innerHTML='<div class="muted">'+esc(classification(r))+' · '+esc(selectedText('year'))+'</div><p><strong>'+esc(source(r,kind()))+'</strong></p><p><b>Población '+(ysel()==='all'?'media de referencia':'inicial')+':</b> '+popShown(r.population)+'</p><div class="kpis">'+cells+'</div><h3>Evolución anual del saldo seleccionado</h3><div class="timeline">'+series.map(([y,v])=>'<div class="yearcol"><b>'+shown(v)+'</b><div class="yearbar"><span class="axis"></span>'+(v!=null?'<i style="height:'+(Math.abs(v)/max*48)+'%;bottom:'+(v>=0?50:50-Math.abs(v)/max*48)+'%;background:'+(v<0?'#c16b5d':'#258d78')+'"></i>':'')+'</div>'+y+'</div>').join('')+'</div>'+table+extras;
 }
 function select(id){selected=id;detail(rows.find(r=>r.id===id));renderTable();for(const e of $('map').querySelectorAll('.area'))e.classList.toggle('active',e.dataset.id===id);}
 function elem(tag,attrs={},parent){let e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e;}
@@ -183,7 +179,7 @@ function drawMap(force){
    }
   }
   for(const item of items){const r=item.row,e=elem('path',{d:item.shape[0],fill:color(r.values[kind()]),'fill-rule':'evenodd',class:'area'+(r.id===selected?' active':''),'data-id':r.id,'aria-label':r.n},g);
-   e.addEventListener('pointermove',ev=>{if(drag)return;let v=rows.find(x=>x.id===r.id);if(!v)return;const t=$('tip');t.style.display='block';t.style.left=Math.max(0,Math.min(ev.clientX+12,innerWidth-265))+'px';t.style.top=Math.max(0,Math.min(ev.clientY+12,innerHeight-115))+'px';t.innerHTML='<b>'+esc(v.n)+'</b><br>'+shown(v.values[kind()])+'<br>'+esc(source(v,kind()));});
+   e.addEventListener('pointermove',ev=>{if(drag)return;let v=rows.find(x=>x.id===r.id);if(!v)return;const t=$('tip');t.style.display='block';t.style.left=Math.max(0,Math.min(ev.clientX+12,innerWidth-265))+'px';t.style.top=Math.max(0,Math.min(ev.clientY+12,innerHeight-115))+'px';t.innerHTML='<b>'+esc(v.n)+'</b><br>'+shown(v.values[kind()])+'<br>Población: '+popShown(v.population)+'<br>'+esc(source(v,kind()));});
    e.addEventListener('pointerleave',()=>{$('tip').style.display='none'});e.addEventListener('click',()=>{if(!moved)select(r.id)});
   }
   if(codeCountry()==='IB'&&!$('region').value&&!$('subregion').value&&items[0].group==='main'&&ptGeo.outline)elem('path',{d:ptGeo.outline,fill:'none',stroke:'#304e5a','stroke-width':'.85','vector-effect':'non-scaling-stroke','pointer-events':'none'},g);
@@ -197,14 +193,16 @@ function updateStatus(){
  $('status').className=absent?'warn':'';
  $('status').textContent=rows.length.toLocaleString('es-ES')+' territorios · '+has.length.toLocaleString('es-ES')+' con dato'+(absent?' · '+absent.toLocaleString('es-ES')+' sin dato (no se imputan ceros)':'');
  let n=has.filter(r=>r.values[kind()]>0).length,neg=has.filter(r=>r.values[kind()]<0).length,agg=total(has.map(r=>r.raw[kind()]));
- if(metric()==='pct'){let p=total(has.map(r=>population(r,selectedYears().filter(y=>annual(r,kind(),y)!=null))),true);agg=agg==null||!p?null:100*agg/p;}
+ if(metric()==='pct'){let p=total(has.map(r=>referencePopulation(r,kind())),true);agg=agg==null||!p?null:100*agg/p;}
  $('kpis').innerHTML='<div><small>'+(absent?'Suma de territorios con dato':'Suma del ámbito')+'</small><strong>'+shown(agg)+'</strong></div><div><small>Saldo positivo</small><strong>'+num(n)+'</strong></div><div><small>Saldo negativo</small><strong>'+num(neg)+'</strong></div>';
 }
 function redraw(force=false){configure();updateRows();scale();renderTable();updateStatus();if(selected){let r=rows.find(r=>r.id===selected);if(!r)selected=null;detail(r);}drawMap(force);}
 function csv(s){return '"'+String(s??'').replace(/"/g,'""')+'"';}
 function download(){
- const hdr=['País','Nivel','Código','Territorio','Periodo','Sexo','Desglose exterior Portugal','Categoría','Unidad','Saldo total','Saldo interior (PT residual NUTS II)','Saldo exterior','Valor representado','Fuente indicador','Nota'];
- let lines=ranked.map(r=>[countryNames[r.country],selectedText('level'),r.code,r.n,selectedText('year'),selectedText('sex'),r.country==='PT'?selectedText('dimension'):'',r.country==='PT'&&dim()!=='total'?selectedText('category'):'',selectedText('metric'),...r.raw,r.values[kind()],source(r,kind()),r.country==='PT'&&r.level==='r'?'Interior residual incluye ajuste estadístico; 2025 provisional'+(r.code==='20'&&selectedYears().includes(2024)?'; Açores 2024: diferencia oficial vs suma municipal 522':''):r.country==='PT'&&r.level==='n'?'Interior nacional igual a 0; diferencia total-exterior es ajuste':r.country==='PT'&&r.code==='200'&&selectedYears().includes(2024)?'Açores 2024: suma municipal 1103; oficial 1625':''].map(csv).join(';'));
+ const hdr=['País','Nivel','Código','Territorio','Periodo','Sexo','Unidad','Población de referencia (inicio; media en acumulado)','Saldo total','Saldo interior','Saldo exterior','Saldo total (%)','Saldo interior (%)','Saldo exterior (%)','Valor representado','Fuente indicador','Nota'];
+ const dec=v=>v==null?'':v.toFixed(6).replace('.',',');
+ const numberCSV=v=>v==null?'':Number.isInteger(v)?String(v):dec(v).replace(/0+$/,'').replace(/,$/,'');
+ let lines=ranked.map(r=>[countryNames[r.country],selectedText('level'),r.code,r.n,selectedText('year'),selectedText('sex'),selectedText('metric'),numberCSV(r.population),...r.raw,...[0,1,2].map(t=>dec(rate(r,t))),numberCSV(r.values[kind()]),source(r,kind()),r.country==='PT'?'Saldo total incluye ajuste estadístico'+(selectedYears().includes(2021)?'; ruptura metodológica 2020–2021':'')+(selectedYears().includes(2025)?'; 2025 provisional':'')+(['20','200','PT'].includes(r.code)&&selectedYears().includes(2024)?'; Açores 2024: diferencia oficial vs suma municipal 522':''):''].map(csv).join(';'));
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+hdr.map(csv).join(';')+'\n'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='atlas_iberico_'+codeCountry()+'_'+level()+'_'+ysel()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function connect(){
@@ -212,7 +210,7 @@ function connect(){
  $('level').onchange=()=>{if(level()==='c')$('country').value='ES';fillFilters();selected=null;detail(null);limit=80;redraw(true)};
  $('region').onchange=()=>{fillFilters();selected=null;detail(null);redraw(true)};
  $('subregion').onchange=()=>{selected=null;detail(null);redraw(true)};
- for(const id of ['kind','year','sex','metric','dimension','category','scaleMode'])$(id).onchange=()=>redraw();
+ for(const id of ['kind','year','sex','metric','scaleMode'])$(id).onchange=()=>redraw();
  $('search').oninput=()=>{limit=80;renderTable()};$('sort').onchange=()=>{limit=80;renderTable()};$('more').onclick=()=>{limit+=100;renderTable()};$('download').onclick=download;
  $('reset').onclick=()=>{zoom={k:1,x:0,y:0};applyZoom()};$('zin').onclick=()=>zoomAt(1.5);$('zout').onclick=()=>zoomAt(1/1.5);
  $('map').addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.18:1/1.18,...mouse(e))},{passive:false});
@@ -224,8 +222,8 @@ function connect(){
  $('retry').onclick=()=>location.reload();
  try{
   if(location.protocol==='file:')throw Error('Abre esta edición mediante GitHub Pages o un servidor HTTP local (consulta README.md).');
-  let done=0;const get=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path+' · HTTP '+r.status);const j=await r.json();$('loadProgress').value=++done;$('loadMessage').textContent='Cargando archivos: '+done+' de 9';return j;};
-  let [esD,popD,metaD,ptD,ptG,m,p,r,c]=await Promise.all(['datos/saldos-69767.json','datos/poblacion-68065.json','cartografia/metadatos.json','datos/portugal-migraciones.json','cartografia/portugal.json','cartografia/municipios.json','cartografia/provincias.json','cartografia/ccaa.json','cartografia/comarcas.json'].map(get));
-  es=esD;pop=popD;meta=metaD;pt=ptD;ptGeo=ptG;spGeo={m,p,r,c};build();fillFilters();connect();redraw(true);$('loading').hidden=true;$('atlas').hidden=false;
+  let done=0;const get=async path=>{const r=await fetch(path);if(!r.ok)throw Error(path+' · HTTP '+r.status);const j=await r.json();$('loadProgress').value=++done;$('loadMessage').textContent='Cargando archivos: '+done+' de 10';return j;};
+  let [esD,popD,ptPopD,metaD,ptD,ptG,m,p,r,c]=await Promise.all(['datos/saldos-69767.json','datos/poblacion-68065.json','datos/poblacion-portugal.json','cartografia/metadatos.json','datos/portugal-migraciones.json','cartografia/portugal.json','cartografia/municipios.json','cartografia/provincias.json','cartografia/ccaa.json','cartografia/comarcas.json'].map(get));
+  es=esD;pop=popD;ptPop=ptPopD.values;meta=metaD;pt=ptD;ptGeo=ptG;spGeo={m,p,r,c};build();fillFilters();connect();redraw(true);$('loading').hidden=true;$('atlas').hidden=false;
  }catch(e){console.error(e);$('loadMessage').textContent='No se ha podido iniciar el atlas.';$('loadError').hidden=false;$('loadError').textContent=e.message;$('retry').hidden=false;}
 })();
