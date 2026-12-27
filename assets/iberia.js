@@ -52,7 +52,7 @@ function configure(){
  if(level()==='c'&&codeCountry()!=='ES'){$('country').value='ES';fillFilters(true);}
  const onlyPT=codeCountry()==='PT';
  $('level').querySelector('[value=c]').disabled=onlyPT;
- for(const t of ['1','2'])$('kind').querySelector('[value='+t+']').disabled=onlyPT;
+ for(const t of ['1','2'])$('kind').querySelector('[value="'+t+'"]').disabled=onlyPT;
  if(onlyPT){$('kind').value='0';$('sex').value='0';}
  $('sex').disabled=onlyPT;
  $('headInt').hidden=onlyPT;$('headExt').hidden=onlyPT;
