@@ -23,30 +23,6 @@ La página de inicio es el visor ibérico. El enlace **España · análisis deta
 
 Los originales estadísticos portugueses, correspondencias y control de agregaciones están en documentacion/portugal/. Los datos derivados del atlas ibérico están en datos/portugal-migraciones.json y la cartografía en cartografia/portugal.json.
 
-## Publicar gratuitamente en GitHub Pages (repositorio nuevo)
-
-1. Crea un repositorio público si no dispones de uno.
-2. Sube el contenido de la carpeta atlas-demografico-github a la raíz del repositorio, conservando las subcarpetas. Cada archivo está por debajo de 25 MiB. Si no aparece .nojekyll, créalo como archivo vacío.
-3. En Settings → Pages → Build and deployment selecciona Deploy from a branch, rama main, carpeta /(root). Guarda y consulta la URL publicada.
-
-## Probar la versión web en el ordenador
-
-Abre una terminal en la carpeta atlas-demografico-github y ejecuta:
-
-    python -m http.server 8000
-
-En Windows también puedes usar py -m http.server 8000. Entra en http://localhost:8000/. No abras index.html mediante doble clic; fetch requiere HTTP. Para cerrar el servidor, Ctrl+C.
-
-## Fuentes y estructura
-
-- index.html: visor ibérico.
-- espana.html: visor detallado original.
-- assets/: código y estilos estáticos, incluidos iberia.js e iberia.css.
-- cartografia/: cartografía española original y portugal.json.
-- datos/: estadísticas de ambos países.
-- documentacion/: metodología, controles, integridad y fuentes portuguesas originales.
-- .nojekyll: publicación estática sin Jekyll.
-
 Consulta documentacion/metodologia.md, documentacion/verificacion.md y las notas del visor. Las fuentes y sus condiciones de reutilización se conservan; cartografía IGN/CNIG, MAPA y DGT (CAOP2025), geometrías simplificadas. No se requiere compilación, API externa ni clave. Actualiza las matrices de datos, años, documentación y pruebas conjuntamente si incorporas otra publicación.
 
 No se ha publicado automáticamente ninguna modificación en tu repositorio.
